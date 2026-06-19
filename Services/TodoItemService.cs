@@ -44,5 +44,32 @@ namespace AspNetCoreTodo.Services
             var saveResult = await _context.SaveChangesAsync();
             return saveResult == 1;
         }
+
+        public async Task<bool> UpdateItemAsync(TodoItem editedItem)
+        {
+            var item = await _context.Items
+                .Where(x => x.Id == editedItem.Id)
+                .SingleOrDefaultAsync();
+            if (item == null) return false;
+
+            item.Title = editedItem.Title;
+            item.DueAt = editedItem.DueAt;
+
+            var saveResult = await _context.SaveChangesAsync();
+            return saveResult == 1;
+        }
+
+        public async Task<bool> DeleteItemAsync(Guid id)
+        {
+            var item = await _context.Items
+                .Where(x => x.Id == id)
+                .SingleOrDefaultAsync();
+            if (item == null) return false;
+
+            _context.Items.Remove(item);
+
+            var saveResult = await _context.SaveChangesAsync();
+            return saveResult == 1;
+        }
     }
 }

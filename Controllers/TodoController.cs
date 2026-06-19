@@ -52,5 +52,23 @@ namespace AspNetCoreTodo.Controllers
             if (!successful) return BadRequest("Could not mark item as done.");
             return RedirectToAction("Index");
         }
+
+        [HttpPost]
+        public async Task<IActionResult> EditItem(TodoItem editedItem)
+        {
+            var successful = await _todoItemService.UpdateItemAsync(editedItem);
+            if (!successful) return BadRequest("Could not update item.");
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteItem(Guid id)
+        {
+            if (id == Guid.Empty) return RedirectToAction("Index");
+
+            var successful = await _todoItemService.DeleteItemAsync(id);
+            if (!successful) return BadRequest("Could not delete item.");
+            return RedirectToAction("Index");
+        }
     }
 }

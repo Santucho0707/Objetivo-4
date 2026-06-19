@@ -4,13 +4,21 @@
     ViewData["Title"] = "Maneja tu lista";
 }
 <div class="panel panel-default todo-panel">
-    <div class="panel-heading">@ViewData["Title"]</div>
+    <div class="panel-heading d-flex justify-content-between align-items-center">
+        <span>@ViewData["Title"]</span>
+        <button class="btn btn-primary" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#addTaskOffcanvas"
+                aria-controls="addTaskOffcanvas">
+            + Nueva tarea
+        </button>
+    </div>
     <table class="table table-hover">
         <thead>
             <tr>
                 <td>&#x2714;</td>
                 <td>Item</td>
                 <td>Due</td>
+                <td class="text-end">Acciones</td>
             </tr>
         </thead>
         @foreach (var item in Model.Items)
@@ -24,10 +32,77 @@
                 </td>
                 <td>@item.Title</td>
                 <td>@item.DueAt</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-secondary" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#editTaskOffcanvas-@item.Id"
+                            aria-controls="editTaskOffcanvas-@item.Id">
+                        Editar
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" type="button"
+                            data-bs-toggle="modal" data-bs-target="#deleteModal-@item.Id">
+                        Eliminar
+                    </button>
+                </td>
             </tr>
         }
     </table>
-    <div class="panel-footer add-item-form">
+</div>
+
+<!-- Offcanvas: Alta de tarea -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="addTaskOffcanvas" aria-labelledby="addTaskOffcanvasLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="addTaskOffcanvasLabel">Nueva tarea</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body">
         @await Html.PartialAsync("AddItemPartial", new TodoItem())
     </div>
 </div>
+
+@foreach (var item in Model.Items)
+{
+    <!-- Offcanvas: Edicion de la tarea @item.Title -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="editTaskOffcanvas-@item.Id" aria-labelledby="editTaskOffcanvasLabel-@item.Id">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="editTaskOffcanvasLabel-@item.Id">Editar tarea</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+        </div>
+        <div class="offcanvas-body">
+            <form asp-action="EditItem" method="POST">
+                <input type="hidden" name="Id" value="@item.Id" />
+                <div class="mb-3">
+                    <label class="form-label">Título de la tarea</label>
+                    <input type="text" class="form-control" name="Title" value="@item.Title" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Vencimiento</label>
+                    <input type="date" class="form-control" name="DueAt"
+                           value="@(item.DueAt?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Guardar cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: confirmacion de eliminacion de la tarea @item.Title -->
+    <div class="modal fade" id="deleteModal-@item.Id" tabindex="-1" aria-labelledby="deleteModalLabel-@item.Id" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel-@item.Id">Confirmar eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    ¿Seguro que querés eliminar la tarea <strong>"@item.Title"</strong>? Esta acción no se puede deshacer.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <form asp-action="DeleteItem" method="POST">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}

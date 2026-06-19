@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\Models",
+    "\\Services",
+    "\\Views",
+    "\\Views\\Home",
+    "\\Views\\ManageUsers",
+    "\\Views\\Shared",
+    "\\Views\\Todo",
+    "\\wwwroot",
+    "\\wwwroot\\css"
+  ],
+  "SelectedNode": "\\Program.cs",
+  "PreviewInSolutionExplorer": false
+}
